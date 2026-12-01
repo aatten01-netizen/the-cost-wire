@@ -26,7 +26,7 @@ import sys
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
-from . import affordability, changes, corn_price, nitrogen, since_march, trend
+from . import affordability, changes, context, corn_price, nitrogen, since_march, trend
 from .paths import BRIEFS_DIR
 
 ITEM_NAMES = {
@@ -318,6 +318,16 @@ def trend_line(t: dict) -> str:
             f"low {money(pl)}{u} ({short_date(dl)}), high {money(ph)}{u} ({short_date(dh)}).")
 
 
+CONTEXT_TITLE = "Context"
+CONTEXT_NOTE = ("Published facts from outside our price data, quoted with the source and date. "
+                "Not our numbers.")
+
+
+def context_md(f: dict) -> str:
+    """'<fact> Source: [<name>, Apr 14, 2026](<url>).'"""
+    return f"{f['text']} Source: [{f['source_name']}, {short_date(f['published'])}]({f['source_url']})."
+
+
 def title(b: dict) -> str:
     """'The Cost Wire — week of Nov 9, 2026', or with an edition: '... — Iowa edition, week of ...'."""
     edition = b.get("edition")
@@ -348,6 +358,10 @@ def build(results: list[dict], brief_date: date, corn_prices=None, history=None,
         "since_march": [{"line": since_march_line(s), "md": since_march_md(s),
                          "links": since_march_links(s)}
                         for s in since_march.compute(results, history or [])],
+        "context": [{"text": f["text"], "md": context_md(f),
+                     "label": f"{f['source_name']}, {short_date(f['published'])}",
+                     "url": f["source_url"]}
+                    for f in context.current(brief_date)],
         "trends": [{"line": trend_line(t),
                     "svg": trend.svg(t["points"], f"{TREND_TITLE}: {trend_line(t)}")}
                    for t in trends],
@@ -382,6 +396,9 @@ def to_markdown(b: dict) -> str:
     if b.get("since_march"):
         out += ["", f"## {SINCE_MARCH_TITLE}", "", SINCE_MARCH_NOTE, ""]
         out += [f"- {s['md']}" for s in b["since_march"]]
+    if b.get("context"):
+        out += ["", f"## {CONTEXT_TITLE}", "", CONTEXT_NOTE, ""]
+        out += [f"- {c['md']}" for c in b["context"]]
     if b.get("trends"):
         out += ["", f"## {TREND_TITLE}", "", TREND_NOTE, ""]
         out += [f"- {t['line']}" for t in b["trends"]]
@@ -430,6 +447,13 @@ def to_html(b: dict) -> str:
             + ".</li>" for s in b["since_march"])
         march = (f"<h2>{e(SINCE_MARCH_TITLE)}</h2>\n<p class=\"note\">{e(SINCE_MARCH_NOTE)}</p>\n"
                  f"<ul>\n{items}\n</ul>\n")
+    ctx = ""
+    if b.get("context"):
+        items = "\n".join(
+            f"<li>{e(c['text'])} Source: <a href=\"{e(c['url'])}\">{e(c['label'])}</a>.</li>"
+            for c in b["context"])
+        ctx = (f"<h2>{e(CONTEXT_TITLE)}</h2>\n<p class=\"note\">{e(CONTEXT_NOTE)}</p>\n"
+               f"<ul>\n{items}\n</ul>\n")
     trends = ""
     if b.get("trends"):
         items = "\n".join(f"<li>{t['svg']}<br>{e(t['line'])}</li>" for t in b["trends"])
@@ -476,7 +500,7 @@ ul.trends li {{ margin-bottom: 0.8rem; }}
 <ul>
 {lines}
 </ul>
-{afford}{nitro}{march}{trends}<h2>Sources</h2>
+{afford}{nitro}{march}{ctx}{trends}<h2>Sources</h2>
 <ul>
 {srcs}
 </ul>

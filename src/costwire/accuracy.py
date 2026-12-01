@@ -24,10 +24,10 @@ Run it:  python -m costwire.accuracy            (checks the newest brief)
 import argparse
 import csv
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
-from . import brief, changes, corn_price
+from . import brief, changes, context, corn_price
 from .paths import BRIEFS_DIR
 
 
@@ -220,6 +220,29 @@ def check_since_march(markdown: str, results: list[dict], rows: list[dict]) -> l
     return problems
 
 
+def brief_date_of(markdown: str):
+    """The brief's date from its title line ('... week of Nov 30, 2026'), or None."""
+    first = markdown.splitlines()[0] if markdown else ""
+    if "week of " not in first:
+        return None
+    try:
+        return datetime.strptime(first.split("week of ", 1)[1].strip(), "%b %d, %Y").date()
+    except ValueError:
+        return None
+
+
+def check_context(markdown: str, on=None) -> list[str]:
+    """Context lines must be exactly the sourced facts current for the brief's date."""
+    on = on or brief_date_of(markdown) or date.today()
+    found = section_lines(markdown, brief.CONTEXT_TITLE)
+    wanted = [brief.context_md(f) for f in context.current(on)]
+    problems = [f"Brief: context line not in the sourced facts: '{line}'"
+                for line in found if line not in wanted]
+    problems += [f"Brief: sourced context line missing from the brief: '{line}'"
+                 for line in wanted if line not in found]
+    return problems
+
+
 def newest_brief(out_dir=None):
     files = sorted(Path(out_dir or BRIEFS_DIR).glob("*.md"))
     return files[-1] if files else None
@@ -236,7 +259,7 @@ def run_checks(brief_path=None, data_path=None, today=None, corn_path=None) -> l
     text = path.read_text(encoding="utf-8")
     return (problems + check_brief(text, results) + check_afford(text, results, corn_prices)
             + check_trend(text, results, rows) + check_nitrogen(text, results)
-            + check_since_march(text, results, rows))
+            + check_since_march(text, results, rows) + check_context(text))
 
 
 def main(argv=None) -> int:

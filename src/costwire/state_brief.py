@@ -55,7 +55,8 @@ def build_edition(results: list[dict], state: str, brief_date: date,
                 + accuracy.check_afford(md, rows, corn_prices or [])
                 + accuracy.check_trend(md, rows, history or [])
                 + accuracy.check_nitrogen(md, rows)
-                + accuracy.check_since_march(md, rows, history or []))
+                + accuracy.check_since_march(md, rows, history or [])
+                + accuracy.check_context(md, brief_date))
     if problems:
         raise ValueError(f"{brief.region_name(state)} edition failed the accuracy check: "
                          + " | ".join(problems))
