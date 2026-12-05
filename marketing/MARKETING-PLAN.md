@@ -47,3 +47,4 @@ Free weekly brief (web + email). Later paid tier (~$9-15/month per BRIEF.md): yo
 - [x] 25. "Since early March" share posts: brief P.S., Facebook, forum reply, "good time to buy?" reply (marketing/since-march-share-posts.md)
 - [x] 26. "Since early March" story pitch to 3 farm news desks + follow-up (marketing/since-march-media-pitch.md)
 - [x] 27. "Can't afford all the fertilizer" context share posts: brief P.S., Facebook, forum reply, video hook, reader reply (marketing/context-share-posts.md)
+- [x] 28. "Why pay $9?" price replies: brief P.S., Facebook post, two reader replies, using the checked MyDTN price (marketing/price-objection-replies.md)

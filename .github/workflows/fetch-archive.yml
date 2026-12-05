@@ -50,6 +50,7 @@ jobs:
           PRO_CHECKOUT_LIVE: ${{ vars.PRO_CHECKOUT_LIVE }}
           TEAM_CHECKOUT_URL: ${{ vars.TEAM_CHECKOUT_URL }}
           TEAM_CHECKOUT_LIVE: ${{ vars.TEAM_CHECKOUT_LIVE }}
+          COMPARE_LIVE: ${{ vars.COMPARE_LIVE }}
         run: |
           python -m costwire.site
           python -m costwire.accuracy

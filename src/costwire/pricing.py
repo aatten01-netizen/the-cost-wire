@@ -91,7 +91,7 @@ def _ul(items) -> str:
 
 def render(env=None) -> str:
     """The pricing page body (goes between the nav and </body>)."""
-    from . import pro_waitlist  # local import: pro_waitlist imports this module
+    from . import compare, pro_waitlist  # local import: both import this module
     env = os.environ if env is None else env
     faq_html = "\n".join(f"<h3>{html.escape(q)}</h3>\n<p>{html.escape(a)}</p>" for q, a in faq(env))
     soon = "" if checkout_live(env) else ' <span class="soon">(coming soon)</span>'
@@ -114,6 +114,7 @@ def render(env=None) -> str:
 <p><a href="state/index.html">Preview your state's brief</a> · <a href="pro-sample.html">See a sample Pro alert</a> · <a href="alerts.html">See the alert choices</a> · <a href="worksheet.html">Try the cost-per-acre worksheet</a></p>
 </section>
 </div>
+{compare.render(env)}
 <p class="team-link">Lender, agronomist or co-op? <a href="team.html">See the Team plan for ag businesses</a>.</p>
 <h2>Questions</h2>
 {faq_html}
