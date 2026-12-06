@@ -20,6 +20,8 @@ body { font-family: Georgia, serif; max-width: 860px; margin: 2rem auto; padding
 .ws input { width: 6.5rem; font: inherit; }
 .ws .cost { font-weight: bold; white-space: nowrap; }
 .ws-total { font-size: 1.15rem; }
+#ws-bench { max-width: 100%; font: inherit; }
+#ws-budget { border-left: 4px solid #2f6f3e; padding-left: 0.8rem; margin-top: 1.2rem; }
 .note { color: #555; font-size: 0.9rem; }
 @media (max-width: 600px) {
   .ws thead { display: none; }
@@ -45,6 +47,30 @@ body { font-family: Georgia, serif; max-width: 860px; margin: 2rem auto; padding
 </table>
 <p class="ws-total">Total: <strong id="ws-total">Type a rate to see your cost per acre.</strong></p>
 <p class="note">Rates: fertilizer in pounds of product per acre (not pounds of N), farm diesel in gallons per acre. Products with no published price for a state are left out.</p>
+<div id="ws-budget" hidden>
+<h2>Vs the 2027 farmdoc budget (Illinois)</h2>
+<p>University of Illinois farmdoc's 2027 crop budgets put fertilizer at one dollar-per-acre figure for each region and rotation. Pick yours to see it beside your own fertilizer cost from the worksheet above.</p>
+<p><label for="ws-bench">Compare with:</label> <select id="ws-bench">
+<option value="north:corn_after_soy">Northern Illinois, corn after soybeans</option>
+<option value="north:corn_after_corn">Northern Illinois, corn after corn</option>
+<option value="north:soy_after_corn">Northern Illinois, soybeans after corn</option>
+<option value="north:soy_after_soy">Northern Illinois, soybeans after soybeans</option>
+<option value="central_high:corn_after_soy">Central Illinois, high-productivity farmland, corn after soybeans</option>
+<option value="central_high:corn_after_corn">Central Illinois, high-productivity farmland, corn after corn</option>
+<option value="central_high:soy_after_corn">Central Illinois, high-productivity farmland, soybeans after corn</option>
+<option value="central_high:soy_after_soy">Central Illinois, high-productivity farmland, soybeans after soybeans</option>
+<option value="central_low:corn_after_soy">Central Illinois, low-productivity farmland, corn after soybeans</option>
+<option value="central_low:corn_after_corn">Central Illinois, low-productivity farmland, corn after corn</option>
+<option value="central_low:soy_after_corn">Central Illinois, low-productivity farmland, soybeans after corn</option>
+<option value="central_low:soy_after_soy">Central Illinois, low-productivity farmland, soybeans after soybeans</option>
+<option value="south:corn_after_soy">Southern Illinois, corn after soybeans</option>
+<option value="south:corn_after_corn">Southern Illinois, corn after corn</option>
+<option value="south:soy_after_corn">Southern Illinois, soybeans after corn</option>
+<option value="south:soy_after_soy">Southern Illinois, soybeans after soybeans</option>
+</select></p>
+<p class="ws-total" id="ws-bench-out"></p>
+<p class="note">Your number counts only the fertilizer lines you typed (not diesel). farmdoc's figure is the whole fertilizer line in their budget; they don't publish the per-ton prices or rates behind it. Source: <a href="https://farmdoc.illinois.edu/assets/management/crop-budgets/crop_budgets_2026_Aug.pdf">farmdoc, University of Illinois: 2027 Crop Budgets (Schnitkey and Paulson)</a>, released August 2026, Tables 1-4, "Fertilizers" row.</p>
+</div>
 </div>
 <div id="ws-nojs">
 <p>The worksheet needs JavaScript. Here are the published prices it uses:</p>
@@ -67,14 +93,36 @@ body { font-family: Georgia, serif; max-width: 860px; margin: 2rem auto; padding
 <li>Illinois Potash: $517.73/ton, Nov 27, 2026 (<a href="https://www.ams.usda.gov/mnreports/ams_3195.pdf">USDA AMS Illinois Production Cost Report</a>)</li>
 <li>Illinois Farm diesel: $4.68/gal, Nov 27, 2026 (<a href="https://www.ams.usda.gov/mnreports/ams_3195.pdf">USDA AMS Illinois Production Cost Report</a>)</li>
 </ul>
+<h2>farmdoc 2027 Illinois budget: fertilizer per acre</h2>
+<ul>
+<li>Northern Illinois, corn after soybeans: $249.00/acre</li>
+<li>Northern Illinois, corn after corn: $259.00/acre</li>
+<li>Northern Illinois, soybeans after corn: $71.00/acre</li>
+<li>Northern Illinois, soybeans after soybeans: $71.00/acre</li>
+<li>Central Illinois, high-productivity farmland, corn after soybeans: $263.00/acre</li>
+<li>Central Illinois, high-productivity farmland, corn after corn: $273.00/acre</li>
+<li>Central Illinois, high-productivity farmland, soybeans after corn: $77.00/acre</li>
+<li>Central Illinois, high-productivity farmland, soybeans after soybeans: $77.00/acre</li>
+<li>Central Illinois, low-productivity farmland, corn after soybeans: $260.00/acre</li>
+<li>Central Illinois, low-productivity farmland, corn after corn: $270.00/acre</li>
+<li>Central Illinois, low-productivity farmland, soybeans after corn: $74.00/acre</li>
+<li>Central Illinois, low-productivity farmland, soybeans after soybeans: $74.00/acre</li>
+<li>Southern Illinois, corn after soybeans: $264.00/acre</li>
+<li>Southern Illinois, corn after corn: $274.00/acre</li>
+<li>Southern Illinois, soybeans after corn: $77.00/acre</li>
+<li>Southern Illinois, soybeans after soybeans: $77.00/acre</li>
+</ul>
+<p class="note">Source: <a href="https://farmdoc.illinois.edu/assets/management/crop-budgets/crop_budgets_2026_Aug.pdf">farmdoc, University of Illinois: 2027 Crop Budgets (Schnitkey and Paulson)</a>, released August 2026, Tables 1-4, "Fertilizers" row.</p>
 </div>
 <h2>Sources</h2>
 <ul>
 <li><a href="https://www.ams.usda.gov/mnreports/ams_2863.pdf">USDA AMS Iowa Production Cost Report</a>, report dated Nov 27, 2026</li>
 <li><a href="https://www.ams.usda.gov/mnreports/ams_3195.pdf">USDA AMS Illinois Production Cost Report</a>, report dated Nov 27, 2026</li>
+<li><a href="https://farmdoc.illinois.edu/assets/management/crop-budgets/crop_budgets_2026_Aug.pdf">farmdoc, University of Illinois: 2027 Crop Budgets (Schnitkey and Paulson)</a>, released August 2026, Tables 1-4, "Fertilizers" row</li>
 </ul>
 <p class="note">Data, not advice. This is math on numbers: the published prices are government averages and the rates are yours. It does not suggest a rate or a product. What you type stays in your browser; this page sends nothing anywhere.</p>
 <script type="application/json" id="ws-data">{"IA": [{"item": "anhydrous", "name": "Anhydrous ammonia", "price": 941.75, "unit": "$/ton", "rate_unit": "lb/acre", "as_of": "2026-11-27", "as_of_text": "Nov 27, 2026", "source_name": "USDA AMS Iowa Production Cost Report", "source_url": "https://www.ams.usda.gov/mnreports/ams_2863.pdf"}, {"item": "uan32", "name": "UAN 32%", "price": 510.0, "unit": "$/ton", "rate_unit": "lb/acre", "as_of": "2026-11-27", "as_of_text": "Nov 27, 2026", "source_name": "USDA AMS Iowa Production Cost Report", "source_url": "https://www.ams.usda.gov/mnreports/ams_2863.pdf"}, {"item": "map", "name": "MAP", "price": 984.0, "unit": "$/ton", "rate_unit": "lb/acre", "as_of": "2026-11-27", "as_of_text": "Nov 27, 2026", "source_name": "USDA AMS Iowa Production Cost Report", "source_url": "https://www.ams.usda.gov/mnreports/ams_2863.pdf"}, {"item": "potash", "name": "Potash", "price": 507.8, "unit": "$/ton", "rate_unit": "lb/acre", "as_of": "2026-11-27", "as_of_text": "Nov 27, 2026", "source_name": "USDA AMS Iowa Production Cost Report", "source_url": "https://www.ams.usda.gov/mnreports/ams_2863.pdf"}, {"item": "diesel", "name": "Farm diesel", "price": 4.65, "unit": "$/gal", "rate_unit": "gal/acre", "as_of": "2026-11-27", "as_of_text": "Nov 27, 2026", "source_name": "USDA AMS Iowa Production Cost Report", "source_url": "https://www.ams.usda.gov/mnreports/ams_2863.pdf"}], "IL": [{"item": "anhydrous", "name": "Anhydrous ammonia", "price": 992.22, "unit": "$/ton", "rate_unit": "lb/acre", "as_of": "2026-11-27", "as_of_text": "Nov 27, 2026", "source_name": "USDA AMS Illinois Production Cost Report", "source_url": "https://www.ams.usda.gov/mnreports/ams_3195.pdf"}, {"item": "urea", "name": "Urea", "price": 770.0, "unit": "$/ton", "rate_unit": "lb/acre", "as_of": "2026-11-27", "as_of_text": "Nov 27, 2026", "source_name": "USDA AMS Illinois Production Cost Report", "source_url": "https://www.ams.usda.gov/mnreports/ams_3195.pdf"}, {"item": "uan28", "name": "UAN 28%", "price": 467.86, "unit": "$/ton", "rate_unit": "lb/acre", "as_of": "2026-11-27", "as_of_text": "Nov 27, 2026", "source_name": "USDA AMS Illinois Production Cost Report", "source_url": "https://www.ams.usda.gov/mnreports/ams_3195.pdf"}, {"item": "uan32", "name": "UAN 32%", "price": 540.0, "unit": "$/ton", "rate_unit": "lb/acre", "as_of": "2026-11-27", "as_of_text": "Nov 27, 2026", "source_name": "USDA AMS Illinois Production Cost Report", "source_url": "https://www.ams.usda.gov/mnreports/ams_3195.pdf"}, {"item": "dap", "name": "DAP", "price": 932.14, "unit": "$/ton", "rate_unit": "lb/acre", "as_of": "2026-11-27", "as_of_text": "Nov 27, 2026", "source_name": "USDA AMS Illinois Production Cost Report", "source_url": "https://www.ams.usda.gov/mnreports/ams_3195.pdf"}, {"item": "map", "name": "MAP", "price": 948.0, "unit": "$/ton", "rate_unit": "lb/acre", "as_of": "2026-11-27", "as_of_text": "Nov 27, 2026", "source_name": "USDA AMS Illinois Production Cost Report", "source_url": "https://www.ams.usda.gov/mnreports/ams_3195.pdf"}, {"item": "potash", "name": "Potash", "price": 517.73, "unit": "$/ton", "rate_unit": "lb/acre", "as_of": "2026-11-27", "as_of_text": "Nov 27, 2026", "source_name": "USDA AMS Illinois Production Cost Report", "source_url": "https://www.ams.usda.gov/mnreports/ams_3195.pdf"}, {"item": "diesel", "name": "Farm diesel", "price": 4.68, "unit": "$/gal", "rate_unit": "gal/acre", "as_of": "2026-11-27", "as_of_text": "Nov 27, 2026", "source_name": "USDA AMS Illinois Production Cost Report", "source_url": "https://www.ams.usda.gov/mnreports/ams_3195.pdf"}]}</script>
+<script type="application/json" id="ws-budget-data">[{"key": "north:corn_after_soy", "label": "Northern Illinois, corn after soybeans", "per_acre": 249, "table": 1}, {"key": "north:corn_after_corn", "label": "Northern Illinois, corn after corn", "per_acre": 259, "table": 1}, {"key": "north:soy_after_corn", "label": "Northern Illinois, soybeans after corn", "per_acre": 71, "table": 1}, {"key": "north:soy_after_soy", "label": "Northern Illinois, soybeans after soybeans", "per_acre": 71, "table": 1}, {"key": "central_high:corn_after_soy", "label": "Central Illinois, high-productivity farmland, corn after soybeans", "per_acre": 263, "table": 2}, {"key": "central_high:corn_after_corn", "label": "Central Illinois, high-productivity farmland, corn after corn", "per_acre": 273, "table": 2}, {"key": "central_high:soy_after_corn", "label": "Central Illinois, high-productivity farmland, soybeans after corn", "per_acre": 77, "table": 2}, {"key": "central_high:soy_after_soy", "label": "Central Illinois, high-productivity farmland, soybeans after soybeans", "per_acre": 77, "table": 2}, {"key": "central_low:corn_after_soy", "label": "Central Illinois, low-productivity farmland, corn after soybeans", "per_acre": 260, "table": 3}, {"key": "central_low:corn_after_corn", "label": "Central Illinois, low-productivity farmland, corn after corn", "per_acre": 270, "table": 3}, {"key": "central_low:soy_after_corn", "label": "Central Illinois, low-productivity farmland, soybeans after corn", "per_acre": 74, "table": 3}, {"key": "central_low:soy_after_soy", "label": "Central Illinois, low-productivity farmland, soybeans after soybeans", "per_acre": 74, "table": 3}, {"key": "south:corn_after_soy", "label": "Southern Illinois, corn after soybeans", "per_acre": 264, "table": 4}, {"key": "south:corn_after_corn", "label": "Southern Illinois, corn after corn", "per_acre": 274, "table": 4}, {"key": "south:soy_after_corn", "label": "Southern Illinois, soybeans after corn", "per_acre": 77, "table": 4}, {"key": "south:soy_after_soy", "label": "Southern Illinois, soybeans after soybeans", "per_acre": 77, "table": 4}]</script>
 <script>
 function lineCost(price, unit, rate) {
   if (unit === "$/ton") return price * rate / 2000;
@@ -83,6 +131,12 @@ function lineCost(price, unit, rate) {
 }
 function money(v) {
   return "$" + v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function budgetDiffText(mine, budget) {
+  var d = mine - budget, p = d / budget * 100;
+  var s = d >= 0 ? "+" : "-";
+  return s + money(Math.abs(d)) + " (" + s + Math.abs(p).toFixed(1) + "%)";
 }
 
 (function () {
@@ -130,7 +184,7 @@ function money(v) {
     sum();
   }
   function sum() {
-    var t = 0, n = 0, bad = false;
+    var t = 0, n = 0, bad = false, ft = 0, fn = 0;
     Array.prototype.forEach.call(body.rows, function (tr) {
       var rate = num(tr._r), quote = num(tr._q);
       if (rate === null) { tr._out.textContent = ""; return; }
@@ -138,11 +192,29 @@ function money(v) {
       var price = (quote !== null && quote > 0) ? quote : tr._p.price;
       var c = lineCost(price, tr._p.unit, rate);
       t += c; n += 1;
+      if (tr._p.unit === "$/ton") { ft += c; fn += 1; }
       tr._out.textContent = money(c) + ((quote !== null && quote > 0) ? " (your quote)" : "");
     });
     total.textContent = n ? money(t) + " per acre (" + n + " product" + (n > 1 ? "s" : "") + ")" + (bad ? ", some lines skipped" : "")
                           : "Type a rate to see your cost per acre.";
+    bench(ft, fn);
   }
+  var bdata = document.getElementById("ws-budget-data");
+  var bbox = document.getElementById("ws-budget");
+  var bpick = document.getElementById("ws-bench");
+  var bout = document.getElementById("ws-bench-out");
+  var last = [0, 0];
+  function bench(ft, fn) {
+    last = [ft, fn];
+    if (!bdata) return;
+    bbox.hidden = pick.value !== "IL";
+    if (bbox.hidden) return;
+    var b = JSON.parse(bdata.textContent).filter(function (o) { return o.key === bpick.value; })[0];
+    if (!fn) { bout.textContent = "Type a fertilizer rate above to compare. farmdoc's 2027 budget: " + money(b.per_acre) + " per acre."; return; }
+    bout.textContent = "Your fertilizer: " + money(ft) + " per acre (" + fn + " product" + (fn > 1 ? "s" : "") +
+      ") vs farmdoc's 2027 budget: " + money(b.per_acre) + " per acre. Difference: " + budgetDiffText(ft, b.per_acre) + ".";
+  }
+  if (bpick) bpick.onchange = function () { bench(last[0], last[1]); };
   pick.onchange = draw;
   document.getElementById("ws-js").hidden = false;
   document.getElementById("ws-nojs").hidden = true;

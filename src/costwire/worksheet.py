@@ -24,8 +24,9 @@ Product rules:
 import html
 import json
 import math
+from datetime import date
 
-from . import changes
+from . import budget, changes
 from .brief import item_name, region_name, short_date
 
 # item -> rate unit typed by the farmer; price unit must match
@@ -153,7 +154,7 @@ PAGE_JS = """
     sum();
   }
   function sum() {
-    var t = 0, n = 0, bad = false;
+    var t = 0, n = 0, bad = false, ft = 0, fn = 0;
     Array.prototype.forEach.call(body.rows, function (tr) {
       var rate = num(tr._r), quote = num(tr._q);
       if (rate === null) { tr._out.textContent = ""; return; }
@@ -161,11 +162,29 @@ PAGE_JS = """
       var price = (quote !== null && quote > 0) ? quote : tr._p.price;
       var c = lineCost(price, tr._p.unit, rate);
       t += c; n += 1;
+      if (tr._p.unit === "$/ton") { ft += c; fn += 1; }
       tr._out.textContent = money(c) + ((quote !== null && quote > 0) ? " (your quote)" : "");
     });
     total.textContent = n ? money(t) + " per acre (" + n + " product" + (n > 1 ? "s" : "") + ")" + (bad ? ", some lines skipped" : "")
                           : "Type a rate to see your cost per acre.";
+    bench(ft, fn);
   }
+  var bdata = document.getElementById("ws-budget-data");
+  var bbox = document.getElementById("ws-budget");
+  var bpick = document.getElementById("ws-bench");
+  var bout = document.getElementById("ws-bench-out");
+  var last = [0, 0];
+  function bench(ft, fn) {
+    last = [ft, fn];
+    if (!bdata) return;
+    bbox.hidden = pick.value !== "IL";
+    if (bbox.hidden) return;
+    var b = JSON.parse(bdata.textContent).filter(function (o) { return o.key === bpick.value; })[0];
+    if (!fn) { bout.textContent = "Type a fertilizer rate above to compare. farmdoc's 2027 budget: " + money(b.per_acre) + " per acre."; return; }
+    bout.textContent = "Your fertilizer: " + money(ft) + " per acre (" + fn + " product" + (fn > 1 ? "s" : "") +
+      ") vs farmdoc's 2027 budget: " + money(b.per_acre) + " per acre. Difference: " + budgetDiffText(ft, b.per_acre) + ".";
+  }
+  if (bpick) bpick.onchange = function () { bench(last[0], last[1]); };
   pick.onchange = draw;
   document.getElementById("ws-js").hidden = false;
   document.getElementById("ws-nojs").hidden = true;
@@ -184,7 +203,35 @@ def _static_table(state: str, lines: list[dict]) -> str:
     return f"<ul>\n{rows}\n</ul>"
 
 
-def render(rows: list[dict]) -> str:
+def _budget_section(on: date) -> tuple[str, str, str, str]:
+    """(interactive box, no-JS list, source line, JSON blob) for the farmdoc 2027
+    Illinois budget compare. All empty once the budget is out of date."""
+    if not budget.is_current(on):
+        return "", "", "", ""
+    opts = budget.options()
+    if not opts:
+        return "", "", "", ""
+    src = (f'<a href="{html.escape(budget.SOURCE_URL, quote=True)}">{html.escape(budget.SOURCE_NAME)}</a>, '
+           f"released {budget.SOURCE_DATE_TEXT}, Tables 1-4, \"Fertilizers\" row")
+    choices = "\n".join(f'<option value="{html.escape(o["key"], quote=True)}">{html.escape(o["label"])}</option>'
+                        for o in opts)
+    box = f"""<div id="ws-budget" hidden>
+<h2>Vs the 2027 farmdoc budget (Illinois)</h2>
+<p>University of Illinois farmdoc's 2027 crop budgets put fertilizer at one dollar-per-acre figure for each region and rotation. Pick yours to see it beside your own fertilizer cost from the worksheet above.</p>
+<p><label for="ws-bench">Compare with:</label> <select id="ws-bench">
+{choices}
+</select></p>
+<p class="ws-total" id="ws-bench-out"></p>
+<p class="note">Your number counts only the fertilizer lines you typed (not diesel). farmdoc's figure is the whole fertilizer line in their budget; they don't publish the per-ton prices or rates behind it. Source: {src}.</p>
+</div>"""
+    nojs = ("<h2>farmdoc 2027 Illinois budget: fertilizer per acre</h2>\n<ul>\n"
+            + "\n".join(f"<li>{html.escape(o['label'])}: {money(o['per_acre'])}/acre</li>" for o in opts)
+            + f"\n</ul>\n<p class=\"note\">Source: {src}.</p>")
+    blob = json.dumps(opts).replace("</", "<\\/")
+    return box, nojs, f"<li>{src}</li>", f'<script type="application/json" id="ws-budget-data">{blob}</script>'
+
+
+def render(rows: list[dict], on: date | None = None) -> str:
     """The worksheet page body (goes between the nav and </body>)."""
     intro = ("<h1>Cost-per-acre worksheet</h1>\n"
              "<p>Type your own rates per acre. The worksheet multiplies each one by the newest "
@@ -196,6 +243,9 @@ def render(rows: list[dict]) -> str:
              "are government averages and the rates are yours. It does not suggest a rate or a "
              "product. What you type stays in your browser; this page sends nothing anywhere.</p>")
     data = price_options(rows)
+    b_box, b_nojs, b_src, b_blob = _budget_section(on or date.today())
+    if "IL" not in data:
+        b_box = b_nojs = b_src = b_blob = ""  # the compare is Illinois-only
     if not data:
         return (f"{intro}\n<p>No published prices are saved yet, so the worksheet has nothing "
                 f"to work with. We don't make prices up.</p>\n{rules}")
@@ -222,18 +272,22 @@ def render(rows: list[dict]) -> str:
 </table>
 <p class="ws-total">Total: <strong id="ws-total">Type a rate to see your cost per acre.</strong></p>
 <p class="note">Rates: fertilizer in pounds of product per acre (not pounds of N), farm diesel in gallons per acre. Products with no published price for a state are left out.</p>
+{b_box}
 </div>
 <div id="ws-nojs">
 <p>The worksheet needs JavaScript. Here are the published prices it uses:</p>
 {nojs}
+{b_nojs}
 </div>
 <h2>Sources</h2>
 <ul>
 {src_list}
+{b_src}
 </ul>
 {rules}
 <script type="application/json" id="ws-data">{blob}</script>
-<script>{CALC_JS}{PAGE_JS}</script>"""
+{b_blob}
+<script>{CALC_JS}{budget.DIFF_JS}{PAGE_JS}</script>"""
 
 
 WORKSHEET_CSS = """
@@ -242,6 +296,8 @@ WORKSHEET_CSS = """
 .ws input { width: 6.5rem; font: inherit; }
 .ws .cost { font-weight: bold; white-space: nowrap; }
 .ws-total { font-size: 1.15rem; }
+#ws-bench { max-width: 100%; font: inherit; }
+#ws-budget { border-left: 4px solid #2f6f3e; padding-left: 0.8rem; margin-top: 1.2rem; }
 .note { color: #555; font-size: 0.9rem; }
 @media (max-width: 600px) {
   .ws thead { display: none; }
