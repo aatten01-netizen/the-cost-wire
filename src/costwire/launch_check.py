@@ -13,7 +13,7 @@ import csv
 import os
 import sys
 
-from . import accuracy, unsubscribe
+from . import accuracy, site, unsubscribe
 from .paths import BRIEFS_DIR, DATA_DIR, SITE_DIR
 
 
@@ -71,10 +71,9 @@ def run_checks(data_dir=None, briefs_dir=None, site_dir=None, env=None) -> list[
     add("Test email key set (RESEND_API_KEY + BRIEF_TEST_EMAIL)",
         env.get("RESEND_API_KEY") and env.get("BRIEF_TEST_EMAIL"),
         "Only needed on the computer you send the test from")
-    add("Signup form is live (SIGNUP_FORM_URL + SIGNUP_LIVE=yes)",
-        (env.get("SIGNUP_FORM_URL") or "").startswith("https://")
-        and (env.get("SIGNUP_LIVE") or "").strip().lower() == "yes",
-        "Andy's go-ahead step: docs/signup-google-sheet.md")
+    add("Signup is live (SIGNUP_LIVE=yes + SIGNUP_FORM_URL or SIGNUP_EMAIL)",
+        bool(site.signup_mode(env)),
+        "Fastest: docs/signup-by-email.md (one email address). Full form: docs/signup-google-sheet.md")
     add("Unsubscribe link + mailing address set (UNSUBSCRIBE_URL + MAIL_POSTAL_ADDRESS)",
         unsubscribe.ready(env),
         "Needed by law before emailing any reader: docs/unsubscribe.md")

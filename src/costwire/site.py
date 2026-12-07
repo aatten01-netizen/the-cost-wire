@@ -19,12 +19,22 @@ at build time: SIGNUP_FORM_URL (an https link, e.g. a Google Apps Script web app
 that writes to a Google Sheet, see docs/signup-google-sheet.md) and
 SIGNUP_LIVE=yes (Andy's go-ahead). Otherwise the page stays a placeholder.
 
+No-setup option (email to join): if there is no form link but SIGNUP_EMAIL is a
+plain email address AND SIGNUP_LIVE=yes, the box becomes a "Email me to join"
+button that opens the reader's own email app with a ready "subscribe" note
+(and the state they picked). Nothing is collected by the site; the reader sends
+the email themselves. See docs/signup-by-email.md. When the box is live (either
+way), the home page also gets a short "Get this every Monday, free" bar at the
+top that jumps to it.
+
 Run it:  python -m costwire.site
 """
 
 import html
+import json
 import os
 import re
+from urllib.parse import quote
 import shutil
 import sys
 from datetime import date
@@ -66,15 +76,87 @@ LIVE_SIGNUP_BOX = """<section class="signup" id="signup">
 </section>"""
 
 
-def signup_box(env=None) -> str:
-    """The live form only when SIGNUP_FORM_URL is an https link AND SIGNUP_LIVE=yes."""
+MAIL_SIGNUP_BOX = """<section class="signup" id="signup">
+<h2>Get the brief by email</h2>
+<p>A short email every Monday with fertilizer, fuel and feed prices and what changed. Free.</p>
+<form onsubmit="return false;">
+<select id="signup-state" aria-label="Your state (optional)">
+{state_options}
+</select>
+<a class="signup-btn" id="signup-mail" href="{href}">Email me to join</a>
+</form>
+<p class="note">This opens your email app with a short note to {shown}. Hit send and you're on the list. We keep only your email address and the state you pick. Data, not advice.</p>
+<script>
+(function () {{
+  var sel = document.getElementById("signup-state"), a = document.getElementById("signup-mail");
+  if (!sel || !a) return;
+  sel.addEventListener("change", function () {{
+    a.href = {base} + encodeURIComponent(sel.value || "skip");
+  }});
+}})();
+</script>
+</section>"""
+
+TOP_CTA = ('<p class="topcta"><strong>Get this every Monday, free.</strong> '
+           '<a href="#signup">Sign up by email</a></p>')
+
+# Plain address only: no spaces, quotes, angle brackets or URL characters that
+# could change the mailto link (?, &, #, %, /, :, ;, comma).
+_MAIL_OK = re.compile(r"^[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$")
+
+MAIL_SUBJECT = "Subscribe to The Cost Wire"
+MAIL_BODY = "Please add me to the free Monday brief.\nState: "
+
+
+def signup_email(env=None) -> str:
+    """SIGNUP_EMAIL if it is a plain email address, else ''."""
     env = os.environ if env is None else env
-    url = (env.get("SIGNUP_FORM_URL") or "").strip()
-    live = (env.get("SIGNUP_LIVE") or "").strip().lower() == "yes"
+    addr = (env.get("SIGNUP_EMAIL") or "").strip()
+    return addr if _MAIL_OK.match(addr) and len(addr) <= 254 else ""
+
+
+def mailto_href(addr: str, state: str = "") -> str:
+    """mailto: link with the subscribe subject and body (state or 'skip')."""
+    return (f"mailto:{addr}?subject={quote(MAIL_SUBJECT)}"
+            f"&body={quote(MAIL_BODY + (state or 'skip'))}")
+
+
+def signup_mode(env=None) -> str:
+    """'form' (Google Sheet form), 'email' (email to join) or '' (placeholder).
+
+    Both live modes need SIGNUP_LIVE=yes (Andy's go-ahead). The form wins if
+    both a form link and an email are set.
+    """
+    env = os.environ if env is None else env
+    if (env.get("SIGNUP_LIVE") or "").strip().lower() != "yes":
+        return ""
+    if (env.get("SIGNUP_FORM_URL") or "").strip().startswith("https://"):
+        return "form"
+    if signup_email(env):
+        return "email"
+    return ""
+
+
+def signup_box(env=None) -> str:
+    """Live form, email-to-join button, or the disabled placeholder (see signup_mode)."""
+    env = os.environ if env is None else env
+    mode = signup_mode(env)
     options = state_list.options_html()
-    if live and url.startswith("https://"):
+    if mode == "form":
+        url = env["SIGNUP_FORM_URL"].strip()
         return LIVE_SIGNUP_BOX.format(action=html.escape(url, quote=True), state_options=options)
+    if mode == "email":
+        addr = signup_email(env)
+        href = mailto_href(addr)
+        base = json.dumps(href[: -len(quote("skip"))])  # JS adds the state at the end
+        return MAIL_SIGNUP_BOX.format(state_options=options, href=html.escape(href, quote=True),
+                                      shown=html.escape(addr), base=base)
     return SIGNUP_BOX
+
+
+def top_cta(env=None) -> str:
+    """Bar under the nav that jumps to the signup box, only when signup is live."""
+    return TOP_CTA if signup_mode(env) else ""
 
 
 SITE_CSS = """
@@ -83,6 +165,9 @@ SITE_CSS = """
 .sitenav .brand { font-weight: bold; margin-right: auto; text-decoration: none; }
 .signup { margin-top: 2rem; padding: 1rem; border: 1px solid #ddd; background: #f8f8f4; }
 .signup input, .signup select { padding: 0.4rem; max-width: 100%; font: inherit; }
+.signup-btn { display: inline-block; margin-top: 0.4rem; padding: 0.6rem 1.1rem; background: #1f5f3a; color: #fff; font-weight: bold; text-decoration: none; border-radius: 4px; }
+.topcta { margin: 0.6rem 0 0; padding: 0.6rem 0.8rem; background: #1f5f3a; color: #fff; border-radius: 4px; }
+.topcta a { color: #fff; font-weight: bold; margin-left: 0.4rem; }
 """
 
 
@@ -124,6 +209,9 @@ def wrap_brief(brief_html: str, prefix: str, with_signup: bool) -> str:
     page = page.replace("<body>", "<body>\n" + nav(prefix), 1)
     if with_signup:
         page = page.replace("</body>", signup_box() + "\n</body>", 1)
+        cta = top_cta()
+        if cta:
+            page = page.replace("</nav>", "</nav>\n" + cta, 1)
     return page
 
 

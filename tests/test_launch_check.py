@@ -32,10 +32,12 @@ def test_prices_and_site_detected(tmp_path):
 def test_signup_needs_https_and_go_ahead(tmp_path):
     def signup_ok(env):
         c = launch_check.run_checks(tmp_path, tmp_path, tmp_path, env=env)
-        return dict((n, o) for n, o, _ in c)["Signup form is live (SIGNUP_FORM_URL + SIGNUP_LIVE=yes)"]
+        return dict((n, o) for n, o, _ in c)["Signup is live (SIGNUP_LIVE=yes + SIGNUP_FORM_URL or SIGNUP_EMAIL)"]
     assert not signup_ok({"SIGNUP_FORM_URL": "https://x.com/a"})
     assert not signup_ok({"SIGNUP_FORM_URL": "http://x.com/a", "SIGNUP_LIVE": "yes"})
     assert signup_ok({"SIGNUP_FORM_URL": "https://x.com/a", "SIGNUP_LIVE": "yes"})
+    assert signup_ok({"SIGNUP_EMAIL": "brief@example.com", "SIGNUP_LIVE": "yes"})
+    assert not signup_ok({"SIGNUP_EMAIL": "brief@example.com"})
 
 
 def test_strict_exit_code(monkeypatch):

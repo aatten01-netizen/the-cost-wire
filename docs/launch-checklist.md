@@ -20,7 +20,7 @@ Do these in order. Nothing here costs money except step 1 if GitHub asks for a c
 8. Real subscribers are NOT emailed by any code yet. That is a decision for you later.
 
 ## D. Signup form
-9. Follow `docs/signup-google-sheet.md` (about 5 minutes), add repo variable `SIGNUP_FORM_URL`.
+9. Fastest: `docs/signup-by-email.md` (2 minutes, one variable `SIGNUP_EMAIL`). Full form: `docs/signup-google-sheet.md` (about 5 minutes), add repo variable `SIGNUP_FORM_URL`.
 10. Test with your own email. When you approve, add repo variable `SIGNUP_LIVE` = `yes`.
 
 ## E. Before you tell anyone
