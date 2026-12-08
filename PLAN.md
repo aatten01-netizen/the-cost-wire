@@ -63,3 +63,6 @@ One step per weekly build session. Do the first unchecked step, then check it of
 
 ## Added by build bot (Dec 7)
 - [x] 27. Email-to-join signup (no setup): when `SIGNUP_EMAIL` is a plain address and `SIGNUP_LIVE=yes` (and no form link), the signup box becomes an "Email me to join" button that opens the reader's email app with a ready subscribe note + their state; home page gets a "Get this every Monday, free" bar that jumps to it; the Google Sheet form still wins when set; launch check counts either; docs/signup-by-email.md. Tests — why: the signup form has been the #1 blocker to a first dollar for 3 weeks; this cuts Andy's setup to one variable.
+
+## Added by build bot (Dec 8)
+- [x] 28. Site look refresh + home page hero: brand colors (field green + harvest gold), clean sans type, green nav bar, price cards on phones with the price in big type, styled signup box and pricing cards; home page hero with an outcome headline and ONE button ("See this week's prices" until signup is live, then "Get it free every Monday"). Claims only what the site already does. Tests — why: Andy's Dec 4 rule (pages must look sharp on a phone) and every share link lands on the home page.

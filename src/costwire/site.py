@@ -97,8 +97,19 @@ MAIL_SIGNUP_BOX = """<section class="signup" id="signup">
 </script>
 </section>"""
 
-TOP_CTA = ('<p class="topcta"><strong>Get this every Monday, free.</strong> '
-           '<a href="#signup">Sign up by email</a></p>')
+TOP_CTA = '<a class="topcta" href="#signup">Get it free every Monday</a>'
+# Before signup opens, the hero button jumps down to this week's prices instead.
+READ_CTA = '<a class="topcta readcta" href="#prices">See this week\'s prices</a>'
+
+# Home page hero (Dec 8, 2026): says the outcome in one line, one button.
+# Claims here are only what the site already does: USDA/EIA numbers, linked and dated.
+HERO = """<header class="hero">
+<p class="kicker">Free every Monday &middot; for Midwest farmers</p>
+<p class="hero-title">What fertilizer, fuel and feed cost this week, on one page.</p>
+<p class="hero-sub">Iowa and Illinois prices from USDA, Midwest fuel from EIA. Every number is linked to its report and dated. Read it in two minutes.</p>
+{cta}
+<p class="hero-fine">Data, not advice. We never tell anyone to buy or sell.</p>
+</header>"""
 
 # Plain address only: no spaces, quotes, angle brackets or URL characters that
 # could change the mailto link (?, &, #, %, /, :, ;, comma).
@@ -155,19 +166,56 @@ def signup_box(env=None) -> str:
 
 
 def top_cta(env=None) -> str:
-    """Bar under the nav that jumps to the signup box, only when signup is live."""
+    """Button that jumps to the signup box, only when signup is live."""
     return TOP_CTA if signup_mode(env) else ""
 
 
+def hero(env=None) -> str:
+    """Home page hero: signup button when signup is live, else a jump to the prices."""
+    return HERO.format(cta=top_cta(env) or READ_CTA)
+
+
 SITE_CSS = """
-.sitenav { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #222; font-family: Georgia, serif; }
-.sitenav a { color: #222; }
-.sitenav .brand { font-weight: bold; margin-right: auto; text-decoration: none; }
-.signup { margin-top: 2rem; padding: 1rem; border: 1px solid #ddd; background: #f8f8f4; }
-.signup input, .signup select { padding: 0.4rem; max-width: 100%; font: inherit; }
-.signup-btn { display: inline-block; margin-top: 0.4rem; padding: 0.6rem 1.1rem; background: #1f5f3a; color: #fff; font-weight: bold; text-decoration: none; border-radius: 4px; }
-.topcta { margin: 0.6rem 0 0; padding: 0.6rem 0.8rem; background: #1f5f3a; color: #fff; border-radius: 4px; }
-.topcta a { color: #fff; font-weight: bold; margin-left: 0.4rem; }
+/* Brand look (Dec 8, 2026): field green + harvest gold, clean sans type, cards on phones. */
+:root { --cw-green: #17432a; --cw-green-2: #1f5f3a; --cw-gold: #e0a92e; --cw-ink: #1c2620; --cw-muted: #5b6660; --cw-paper: #faf8f2; --cw-line: #e4dfd0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--cw-paper); color: var(--cw-ink); line-height: 1.5; margin-top: 1rem; }
+h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
+h1 { font-size: 1.7rem; font-weight: 800; }
+h2 { font-size: 1.25rem; font-weight: 750; margin-top: 2rem; }
+a { color: var(--cw-green-2); }
+.note, .disclaimer { color: var(--cw-muted); font-size: 0.9rem; }
+td.num, .price, .num { font-variant-numeric: tabular-nums; }
+h1 + h2 { margin-top: 0.5rem; padding: 0.7rem 0.9rem; background: #fff; border-left: 5px solid var(--cw-gold); border-radius: 6px; font-size: 1.2rem; }
+.sitenav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; padding: 0.7rem 1rem; background: var(--cw-green); border-radius: 10px; font-size: 0.95rem; }
+.sitenav a { color: #f3efe2; text-decoration: none; }
+.sitenav a:hover { text-decoration: underline; }
+.sitenav .brand { color: #fff; font-weight: 800; margin-right: auto; letter-spacing: 0.01em; }
+.sitenav .brand::before { content: ""; display: inline-block; width: 0.7em; height: 0.7em; margin-right: 0.4em; background: var(--cw-gold); border-radius: 2px; }
+.hero { margin: 1rem 0 1.5rem; padding: 1.6rem 1.2rem; background: linear-gradient(160deg, var(--cw-green) 0%, var(--cw-green-2) 100%); color: #fff; border-radius: 14px; }
+.hero .kicker { margin: 0 0 0.5rem; color: var(--cw-gold); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.hero .hero-title { margin: 0 0 0.6rem; font-size: 1.9rem; font-weight: 850; line-height: 1.15; letter-spacing: -0.02em; }
+.hero .hero-sub { margin: 0 0 1.1rem; color: #e3eadf; font-size: 1.02rem; max-width: 40em; }
+.hero .hero-fine { margin: 0.8rem 0 0; color: #c9d4c6; font-size: 0.8rem; }
+.topcta { display: inline-block; padding: 0.8rem 1.4rem; background: var(--cw-gold); color: #1c1a10; font-weight: 800; font-size: 1.05rem; text-decoration: none; border-radius: 8px; box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+.topcta:hover { background: #ecb942; }
+table { background: #fff; border-radius: 8px; }
+th { background: #f1ede2; font-size: 0.85rem; }
+.signup { margin-top: 2.5rem; padding: 1.3rem 1.2rem; border: 2px solid var(--cw-green-2); border-radius: 12px; background: #fff; }
+.signup h2 { margin-top: 0; }
+.signup input, .signup select { padding: 0.6rem; max-width: 100%; font: inherit; border: 1px solid #c9c3b2; border-radius: 6px; }
+.signup button { padding: 0.6rem 1rem; font: inherit; border-radius: 6px; }
+.signup-btn { display: inline-block; margin-top: 0.4rem; padding: 0.8rem 1.3rem; background: var(--cw-green-2); color: #fff; font-weight: bold; text-decoration: none; border-radius: 8px; }
+@media (max-width: 600px) {
+  body { margin-top: 0.5rem; }
+  .hero { padding: 1.3rem 1rem; }
+  .hero .hero-title { font-size: 1.55rem; }
+  .topcta { display: block; text-align: center; }
+  table.prices, table.prices tbody { background: transparent; }
+  table.prices tr { margin-bottom: 0.7rem; padding: 0.6rem 0.8rem; background: #fff; border: 1px solid var(--cw-line); border-radius: 10px; }
+  table.prices td[data-label="Item"] { font-weight: 800; font-size: 1.05rem; }
+  table.prices td[data-label="Price"] { font-size: 1.2rem; font-weight: 800; color: var(--cw-green); }
+  table.prices td::before { color: var(--cw-muted); font-weight: 600; }
+}
 """
 
 
@@ -209,9 +257,8 @@ def wrap_brief(brief_html: str, prefix: str, with_signup: bool) -> str:
     page = page.replace("<body>", "<body>\n" + nav(prefix), 1)
     if with_signup:
         page = page.replace("</body>", signup_box() + "\n</body>", 1)
-        cta = top_cta()
-        if cta:
-            page = page.replace("</nav>", "</nav>\n" + cta, 1)
+        page = page.replace("</nav>", "</nav>\n" + hero(), 1)
+        page = page.replace('<table class="prices">', '<table class="prices" id="prices">', 1)
     return page
 
 

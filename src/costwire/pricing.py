@@ -123,10 +123,11 @@ def render(env=None) -> str:
 
 PRICING_CSS = """
 .plans { display: flex; flex-wrap: wrap; gap: 1rem; }
-.plan { flex: 1 1 260px; border: 1px solid #ddd; padding: 1rem; background: #fcfcf8; }
-.plan .price { font-size: 1.4rem; font-weight: bold; }
-.plan .soon { font-size: 0.9rem; font-weight: normal; color: #666; }
-.buy { display: inline-block; padding: 0.5rem 1rem; border: 2px solid #222; background: #fff; color: #222; text-decoration: none; font: inherit; }
-button.buy[disabled] { color: #888; border-color: #aaa; }
+.plan { flex: 1 1 260px; border: 1px solid #e4dfd0; border-radius: 12px; padding: 1.2rem; background: #fff; }
+.plan h2 { margin-top: 0; }
+.plan .price { font-size: 1.6rem; font-weight: 800; color: #17432a; }
+.plan .soon { font-size: 0.85rem; font-weight: 600; color: #8a6a12; }
+.buy { display: inline-block; padding: 0.7rem 1.2rem; border: 0; border-radius: 8px; background: #1f5f3a; color: #fff; text-decoration: none; font: inherit; font-weight: 700; }
+button.buy[disabled] { background: #e9e5da; color: #6b6b6b; }
 .note { color: #555; font-size: 0.9rem; }
 """
