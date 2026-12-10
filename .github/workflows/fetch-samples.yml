@@ -1,7 +1,7 @@
 # Downloads the current USDA AMS Iowa + Illinois Production Cost Report PDFs and the
 # National Weekly Grain Co-Products Report PDF (feed line) into
 # tests/samples/ so the PDF parser (PLAN step 2b) can be tested against the
-# real file. Free: uses GitHub's built-in token, no keys.
+# real file, plus the USDA ERS cost-of-production forecast CSV (2026F-2027F). Free: uses GitHub's built-in token, no keys.
 # Runs by hand only (Actions tab > Fetch sample reports > Run workflow).
 # The push trigger was removed on 2026-10-30: GitHub refused to start the job
 # because the account's Actions minutes / spending limit ran out, so it only
@@ -34,10 +34,19 @@ jobs:
           curl -fsSL -A "TheCostWire/0.1" -o tests/samples/ams_3618.pdf \
             https://www.ams.usda.gov/mnreports/ams_3618.pdf
           file tests/samples/ams_3618.pdf
+      - name: Download USDA ERS cost-of-production forecasts CSV (2026F-2027F)
+        # For the "USDA 2027 cost forecast" context line: the numbers must come from
+        # ERS's own file, never from a news story. Allowed to fail without stopping the PDFs.
+        continue-on-error: true
+        run: |
+          curl -fsSL -A "TheCostWire/0.1" -o tests/samples/ers_cop_forecasts_2026f_2027f.csv \
+            "https://www.ers.usda.gov/media/4923/cost-of-production-forecasts-for-major-us-field-crops-2026f-2027f.csv?v=98376"
+          head -5 tests/samples/ers_cop_forecasts_2026f_2027f.csv
       - name: Commit sample if new
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
           git add tests/samples/ams_2863.pdf tests/samples/ams_3195.pdf tests/samples/ams_3618.pdf
-          git diff --cached --quiet || git commit -m "Add samples: current Iowa + Illinois cost reports and Grain Co-Products report PDFs"
+          git add tests/samples/ers_cop_forecasts_2026f_2027f.csv 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "Add samples: current Iowa + Illinois cost reports, Grain Co-Products report PDFs, ERS cost forecast CSV"
           git push
