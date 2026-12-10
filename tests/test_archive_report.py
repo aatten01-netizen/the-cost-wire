@@ -28,6 +28,8 @@ PAGE1 = """
 
 def fake_get(pages):
     def get(url):
+        if "page=" not in url:
+            return ""                     # no Wayback answer in these tests
         page = int(url.rsplit("page=", 1)[1])
         return pages[page] if page < len(pages) else ""
     return get
@@ -97,3 +99,64 @@ def test_load_state_rejects_non_pdf_and_http(tmp_path):
 
 def test_main_url_needs_one_state(capsys):
     assert ar.main(["--url", "https://x/y.pdf"]) == 2
+
+
+# --- Wayback Machine backup (Dec 10, 2026) ---------------------------------
+
+CDX = """[["urlkey","timestamp","original","mimetype","statuscode","digest","length"],
+["gov,usda,ams)/mnreports/ams_2863.pdf","20260115093000","https://www.ams.usda.gov/mnreports/ams_2863.pdf","application/pdf","200","A","1"],
+["gov,usda,ams)/mnreports/ams_2863.pdf","20260227120000","https://www.ams.usda.gov/mnreports/ams_2863.pdf","application/pdf","200","B","1"],
+["gov,usda,ams)/mnreports/ams_2863.pdf","20260305080000","https://www.ams.usda.gov/mnreports/ams_2863.pdf","application/pdf","200","C","1"],
+["gov,usda,ams)/mnreports/ams_2863.pdf","bad","x","application/pdf","200","D","1"]]"""
+
+
+def test_find_wayback_urls_newest_first_before_cutoff():
+    asked = []
+    snaps = ar.find_wayback_urls("2863", lambda u: asked.append(u) or CDX)
+    assert "to=20260304" in asked[0] and "ams_2863.pdf" in asked[0]
+    assert [d for d, _ in snaps] == [date(2026, 2, 27), date(2026, 1, 15)]
+    assert snaps[0][1] == ("https://web.archive.org/web/20260227120000id_/"
+                           "https://www.ams.usda.gov/mnreports/ams_2863.pdf")
+
+
+def test_find_wayback_urls_empty_answer():
+    assert ar.find_wayback_urls("2863", lambda u: "") == []
+    assert ar.find_wayback_urls("2863", lambda u: "[]") == []
+
+
+def _listing_down(url):
+    if "page=" in url:
+        raise ConnectionError("Read timed out")
+    return CDX
+
+
+def test_load_state_falls_back_to_wayback_and_keeps_its_link(tmp_path):
+    pdf = (SAMPLES / "ams_2863.pdf").read_bytes()   # real report, dated Oct 30, 2026
+    out = tmp_path / "fert.csv"
+    asked = []
+    recs = ar.load_state("IA", get=_listing_down, get_bytes=lambda u: asked.append(u) or pdf,
+                         out=out, cutoff=date(2027, 1, 1))
+    # CDX says the newest snapshot before 2027 is Mar 5, 2026
+    assert asked == ["https://web.archive.org/web/20260305080000id_/"
+                     "https://www.ams.usda.gov/mnreports/ams_2863.pdf"]
+    assert all(r.source_url == asked[0] for r in recs)
+    assert iowa_cost.read_saved(out)[0]["source_url"] == asked[0]
+
+
+def test_wayback_copy_still_needs_a_pre_cutoff_report_date(tmp_path):
+    # snapshot taken Feb 27, but the PDF inside says Oct 30: refused, nothing saved
+    pdf = (SAMPLES / "ams_2863.pdf").read_bytes()
+    out = tmp_path / "fert.csv"
+    tried = []
+    with pytest.raises(ValueError, match="Wayback copies refused.*not before"):
+        ar.load_state("IA", get=_listing_down, get_bytes=lambda u: tried.append(u) or pdf, out=out)
+    assert len(tried) == 2 and not out.exists()
+
+
+def test_wayback_skips_a_bad_copy_and_uses_the_next(tmp_path):
+    pdf = (SAMPLES / "ams_2863.pdf").read_bytes()
+    first = "https://web.archive.org/web/20260305080000id_/https://www.ams.usda.gov/mnreports/ams_2863.pdf"
+    recs = ar.load_state("IA", get=_listing_down,
+                         get_bytes=lambda u: b"<html>" if u == first else pdf,
+                         out=tmp_path / "f.csv", cutoff=date(2027, 1, 1))
+    assert "20260227120000" in recs[0].source_url

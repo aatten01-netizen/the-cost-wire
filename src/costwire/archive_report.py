@@ -22,8 +22,17 @@ Run it:  python -m costwire.archive_report            (Iowa and Illinois)
          python -m costwire.archive_report IA --url <archive pdf url>
 The "Fetch archived reports" GitHub Action runs it (this container can't reach
 USDA's site).
+
+Backup source (Dec 10, 2026): MyMarketNews timed out from GitHub on Dec 5, 7
+and 8. If the listing can't be read, we look for the same USDA PDF
+(https://www.ams.usda.gov/mnreports/ams_<slug>.pdf, the link USDA reuses for
+each new report) as saved by the Internet Archive's Wayback Machine before
+the cutoff. The bytes are USDA's own PDF; the same parser reads it and the
+same "date printed in the report must be before Mar 4" check applies. The
+saved source link is the dated Wayback copy, so anyone can open that exact file.
 """
 
+import json
 import re
 import sys
 from datetime import date
@@ -40,6 +49,11 @@ STATES = {
     "IA": {"slug": "2863", "name": "Iowa", "parse": iowa_cost.parse_report_pdf},
     "IL": {"slug": "3195", "name": "Illinois", "parse": illinois_cost.parse_report_pdf},
 }
+
+WAYBACK_CDX = ("https://web.archive.org/cdx/search/cdx?url=www.ams.usda.gov/mnreports/"
+               "ams_{slug}.pdf&from=20250901&to={to}&output=json&filter=statuscode:200")
+WAYBACK_FILE = "https://web.archive.org/web/{ts}id_/https://www.ams.usda.gov/mnreports/ams_{slug}.pdf"
+WAYBACK_TRIES = 3   # newest few snapshots before the cutoff
 
 _HREF = re.compile(r"""href\s*=\s*["']([^"']+?\.pdf)["']""", re.I)
 _PATH_DATE = re.compile(r"/(\d{4})-(\d{2})-(\d{2})/")
@@ -89,13 +103,31 @@ def find_archive_url(slug: str, get, cutoff: date = CUTOFF, max_pages: int = MAX
                      f"({len(seen)} PDF links read on the listing)")
 
 
-def load_state(state: str, get=None, get_bytes=None, url=None, out=None, cutoff: date = CUTOFF):
-    """Find, check and save one archived pre-cutoff report. Returns the saved records."""
-    info = STATES[state]
-    get = get or iowa_cost._download
-    get_bytes = get_bytes or (lambda u: iowa_cost._download(u, as_bytes=True))
-    if not url:
-        _, url = find_archive_url(info["slug"], get, cutoff)
+def find_wayback_urls(slug: str, get, cutoff: date = CUTOFF) -> list[tuple[date, str]]:
+    """Wayback Machine copies of USDA's report PDF saved before the cutoff, newest first."""
+    text = get(WAYBACK_CDX.format(slug=slug, to=cutoff.strftime("%Y%m%d")))
+    rows = json.loads(text) if text.strip() else []
+    if not rows:
+        return []
+    head, body = rows[0], rows[1:]
+    i_ts = head.index("timestamp") if "timestamp" in head else 1
+    out = []
+    for row in body:
+        ts = str(row[i_ts])
+        if not re.fullmatch(r"\d{14}", ts):
+            continue
+        try:
+            d = date(int(ts[:4]), int(ts[4:6]), int(ts[6:8]))
+        except ValueError:
+            continue
+        item = (d, WAYBACK_FILE.format(ts=ts, slug=slug))
+        if d < cutoff and item not in out:
+            out.append(item)
+    return sorted(out, reverse=True)
+
+
+def _check_and_parse(info, url, get_bytes, cutoff):
+    """Download one PDF and return its records, or raise if it isn't a pre-cutoff report."""
     if not url.startswith("https://"):
         raise ValueError(f"archive link must be https: {url}")
     pdf = get_bytes(url)
@@ -107,6 +139,43 @@ def load_state(state: str, get=None, get_bytes=None, url=None, out=None, cutoff:
     as_of = records[0].as_of
     if as_of >= cutoff:
         raise ValueError(f"{info['name']} report says {as_of}, not before {cutoff}: not saved")
+    return records
+
+
+def _from_wayback(info, get, get_bytes, cutoff):
+    """Try the newest few Wayback copies; the first one that passes the checks wins."""
+    snaps = find_wayback_urls(info["slug"], get, cutoff)[:WAYBACK_TRIES]
+    if not snaps:
+        raise ValueError(f"no Wayback copy of report {info['slug']} saved before {cutoff}")
+    errors = []
+    for _, url in snaps:
+        try:
+            return _check_and_parse(info, url, get_bytes, cutoff)
+        except Exception as exc:
+            errors.append(str(exc))
+    raise ValueError("Wayback copies refused: " + " | ".join(errors))
+
+
+def load_state(state: str, get=None, get_bytes=None, url=None, out=None, cutoff: date = CUTOFF):
+    """Find, check and save one archived pre-cutoff report. Returns the saved records."""
+    info = STATES[state]
+    get = get or iowa_cost._download
+    get_bytes = get_bytes or (lambda u: iowa_cost._download(u, as_bytes=True))
+    if url:
+        records = _check_and_parse(info, url, get_bytes, cutoff)
+    else:
+        try:
+            _, found = find_archive_url(info["slug"], get, cutoff)
+            records = _check_and_parse(info, found, get_bytes, cutoff)
+        except Exception as exc:
+            print(f"{info['name']}: MyMarketNews archive failed ({exc}); "
+                  f"trying the Wayback Machine copy", file=sys.stderr)
+            try:
+                records = _from_wayback(info, get, get_bytes, cutoff)
+            except Exception as exc2:
+                raise ValueError(f"MyMarketNews: {exc}; Wayback: {exc2}") from exc2
+    url = records[0].source_url
+    as_of = records[0].as_of
     added = iowa_cost.save_records(records, out or iowa_cost.OUTPUT_FILE)
     print(f"{info['name']} archived report dated {as_of}: {len(records)} prices, "
           f"{added} new rows ({url})")
