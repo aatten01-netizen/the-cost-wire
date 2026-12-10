@@ -29,6 +29,21 @@ FACTS = [
         "published": date(2026, 4, 14),
         "show_until": date(2027, 3, 31),
     },
+    {
+        # Numbers copied from ERS's own file "Cost-of-production forecasts for major U.S.
+        # field crops, 2026F-2027F" (last updated 11/10/2026, next update 6/17/2027),
+        # saved as tests/samples/ers_cop_forecasts_2026f_2027f.csv; Corn, U.S. total,
+        # Dollars per planted acre: "Total, costs listed" 2027F 983.73 / 2026F 956.65,
+        # "Total, operating costs" 2027F 505.98, Fertilizer 2027F 203.40 / 2026F 203.43.
+        # tests/test_context.py checks these against that file.
+        "text": ("USDA's Economic Research Service forecasts 2027 U.S. corn costs at $983.73 "
+                 "per planted acre (all costs listed), up from $956.65 for 2026; operating "
+                 "costs are $505.98 per acre, with fertilizer at $203.40 (2026: $203.43)."),
+        "source_name": "USDA Economic Research Service, Commodity Costs and Returns",
+        "source_url": "https://www.ers.usda.gov/data-products/commodity-costs-and-returns",
+        "published": date(2026, 11, 10),
+        "show_until": date(2027, 6, 16),
+    },
 ]
 
 

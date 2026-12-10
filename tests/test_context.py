@@ -71,7 +71,7 @@ def test_brief_shows_context_with_source_and_date():
 
 
 def test_brief_after_expiry_has_no_context():
-    md = brief.to_markdown(brief.build([result()], date(2027, 6, 1)))
+    md = brief.to_markdown(brief.build([result()], date(2027, 7, 1)))
     assert "## Context" not in md
     assert accuracy.check_context(md) == []
 
@@ -93,3 +93,20 @@ def test_state_edition_includes_context():
     out = state_brief.build_edition([result()], "IA", date(2026, 11, 30))
     assert out is not None
     assert "## Context" in out[1]
+
+
+def test_ers_2027_corn_forecast_matches_ers_file():
+    """Every number in the ERS fact must be in ERS's own CSV (tests/samples), exactly."""
+    import csv
+    from pathlib import Path
+    path = Path(__file__).parent / "samples" / "ers_cop_forecasts_2026f_2027f.csv"
+    vals = {}
+    with open(path, newline="") as f:
+        for r in csv.DictReader(f):
+            if r["Commodity"] == "Corn" and r["Region"] == "U.S. total":
+                vals[(r["Item"], r["Year"])] = r["Value"]
+    fact = next(f for f in context.FACTS if "Economic Research Service" in f["source_name"])
+    for key in [("Total, costs listed", "2027F"), ("Total, costs listed", "2026F"),
+                ("Total, operating costs", "2027F"), ("Fertilizer", "2027F"), ("Fertilizer", "2026F")]:
+        assert f"${vals[key]}" in fact["text"], key
+    assert "buy" not in fact["text"].lower() and "sell" not in fact["text"].lower()
