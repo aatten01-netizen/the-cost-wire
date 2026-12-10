@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-10 (3rd run) — Step 26b: real "Since early March" numbers (Illinois)
+**Why this step:** 26b was the only open plan step. MyMarketNews (USDA's archive) kept timing out from GitHub, so I added a backup source instead of waiting.
+**Built:** `src/costwire/archive_report.py`: if the MyMarketNews listing fails, it asks the Internet Archive's Wayback Machine for copies of USDA's own report link (https://www.ams.usda.gov/mnreports/ams_<n>.pdf) saved before Mar 4, 2026, tries the newest 3, and keeps the first whose printed report date is before Mar 4. Same parser, same checks; the saved source link is the dated Wayback copy, so anyone can open the exact file. `.github/workflows/fetch-archive.yml` now rebuilds the newest brief before the accuracy check (the first run today failed on that, nothing saved). 6 new tests, 385 pass.
+**Result:** Action run https://github.com/aatten01-netizen/the-cost-wire/actions/runs/48551267635 saved the Illinois report dated Feb 6, 2026 (7 prices). The Dec 7 brief, home page and Illinois edition now show e.g. "Illinois urea: $770.00/ton (Nov 27, 2026) vs $579.00/ton (Feb 6, 2026), +$191.00 (+33.0%)", both sources linked. Accuracy check passes. Iowa: no Wayback copy before March exists, so Iowa is still missing (new step 26c). QA agent (fresh, sonnet): PASS round 1 (nit: the Feb 6 link text says "USDA AMS" but goes to the archived copy).
+**Try it:** open `briefs/2026-12-07.md`, section "Since early March"; `PYTHONPATH=src python3 -m pytest -q tests/test_archive_report.py`.
+**Andy:** (1) Iowa (26c): download the last Iowa report dated before Mar 4, 2026 from https://mymarketnews.ams.usda.gov/viewReport/2863 and drop the PDF or its link in chat. (2) Signup still the #1 blocker: add GitHub variables `SIGNUP_EMAIL` + `SIGNUP_LIVE=yes` (docs/signup-by-email.md).
+Marketing: none new this run (3rd run today); the ready farm-media pitch marketing/since-march-media-pitch.md can now quote the real Illinois numbers - Andy: reply SEND/POST in chat to have it sent
+**Next:** 26c once Andy sends the Iowa PDF; otherwise a new market-scan step.
+
 ## 2026-12-10 (2nd run, Bot Fixer retry) — Step (Dec 9 scan): "USDA 2027 cost forecast" context line
 **Why this step:** it was the last unchecked plan step that is not blocked (26b still waits on the pre-March PDFs).
 **Got the numbers from ERS itself:** the ERS page (https://www.ers.usda.gov/data-products/commodity-costs-and-returns) only links a data file ("Cost-of-production forecasts for major U.S. field crops, 2026F-2027F", last updated 11/10/2026, next update 6/17/2027). This container can't download it, so I added that CSV to the "Fetch sample reports" Action and ran it (https://github.com/aatten01-netizen/the-cost-wire/actions/runs/48530811531). It is now saved as `tests/samples/ers_cop_forecasts_2026f_2027f.csv`.
