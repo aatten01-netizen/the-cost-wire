@@ -53,6 +53,9 @@ jobs:
           TEAM_CHECKOUT_LIVE: ${{ vars.TEAM_CHECKOUT_LIVE }}
           COMPARE_LIVE: ${{ vars.COMPARE_LIVE }}
         run: |
+          # rebuild the newest brief too, so its "Since early March" section matches the data
+          latest=$(ls briefs/20*.md | sort | tail -1)
+          python -m costwire.brief --date "$(basename "$latest" .md)"
           python -m costwire.site
           python -m costwire.accuracy
           python -m pytest -q
