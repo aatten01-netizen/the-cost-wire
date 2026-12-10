@@ -1,4 +1,11 @@
 item,price,unit,as_of,source_name,source_url,region
+anhydrous,842.0,$/ton,2026-02-06,USDA AMS Illinois Production Cost Report,https://web.archive.org/web/20260207081826id_/https://www.ams.usda.gov/mnreports/ams_3195.pdf,IL
+dap,827.89,$/ton,2026-02-06,USDA AMS Illinois Production Cost Report,https://web.archive.org/web/20260207081826id_/https://www.ams.usda.gov/mnreports/ams_3195.pdf,IL
+diesel,2.91,$/gal,2026-02-06,USDA AMS Illinois Production Cost Report,https://web.archive.org/web/20260207081826id_/https://www.ams.usda.gov/mnreports/ams_3195.pdf,IL
+map,859.0,$/ton,2026-02-06,USDA AMS Illinois Production Cost Report,https://web.archive.org/web/20260207081826id_/https://www.ams.usda.gov/mnreports/ams_3195.pdf,IL
+uan28,434.27,$/ton,2026-02-06,USDA AMS Illinois Production Cost Report,https://web.archive.org/web/20260207081826id_/https://www.ams.usda.gov/mnreports/ams_3195.pdf,IL
+uan32,435.0,$/ton,2026-02-06,USDA AMS Illinois Production Cost Report,https://web.archive.org/web/20260207081826id_/https://www.ams.usda.gov/mnreports/ams_3195.pdf,IL
+urea,579.0,$/ton,2026-02-06,USDA AMS Illinois Production Cost Report,https://web.archive.org/web/20260207081826id_/https://www.ams.usda.gov/mnreports/ams_3195.pdf,IL
 anhydrous,902.33,$/ton,2026-10-30,USDA AMS Iowa Production Cost Report,https://www.ams.usda.gov/mnreports/ams_2863.pdf,IA
 diesel,5.65,$/gal,2026-10-30,USDA AMS Iowa Production Cost Report,https://www.ams.usda.gov/mnreports/ams_2863.pdf,IA
 map,976.0,$/ton,2026-10-30,USDA AMS Iowa Production Cost Report,https://www.ams.usda.gov/mnreports/ams_2863.pdf,IA
