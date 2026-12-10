@@ -135,7 +135,7 @@ def render(env=None) -> str:
 {features}
 {checkout_button(env)}
 {form(env)}
-<p><a href="state/index.html">Preview the state editions</a> · <a href="pro-sample.html">See a sample alert</a> · <a href="worksheet.html">Try the worksheet</a> · <a href="pricing.html">Farmer plans (Free and Pro)</a></p>
+<p><a href="state/index.html">Preview the state editions</a> · <a href="pro-sample.html">See a sample alert</a> · <a href="worksheet.html">Try the worksheet</a> · <a href="loan-sheet.html">See the printable input cost sheet</a> · <a href="pricing.html">Farmer plans (Free and Pro)</a></p>
 </section>
 </div>
 <h2>Questions</h2>

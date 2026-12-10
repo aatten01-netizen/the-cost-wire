@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Cost Wire — 2027 input cost sheet</title>
+<link rel="alternate" type="application/rss+xml" title="The Cost Wire" href="feed.xml">
+<style>
+body { font-family: Georgia, serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+
+/* Brand look (Dec 8, 2026): field green + harvest gold, clean sans type, cards on phones. */
+:root { --cw-green: #17432a; --cw-green-2: #1f5f3a; --cw-gold: #e0a92e; --cw-ink: #1c2620; --cw-muted: #5b6660; --cw-paper: #faf8f2; --cw-line: #e4dfd0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--cw-paper); color: var(--cw-ink); line-height: 1.5; margin-top: 1rem; }
+h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
+h1 { font-size: 1.7rem; font-weight: 800; }
+h2 { font-size: 1.25rem; font-weight: 750; margin-top: 2rem; }
+a { color: var(--cw-green-2); }
+.note, .disclaimer { color: var(--cw-muted); font-size: 0.9rem; }
+td.num, .price, .num { font-variant-numeric: tabular-nums; }
+h1 + h2 { margin-top: 0.5rem; padding: 0.7rem 0.9rem; background: #fff; border-left: 5px solid var(--cw-gold); border-radius: 6px; font-size: 1.2rem; }
+.sitenav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; padding: 0.7rem 1rem; background: var(--cw-green); border-radius: 10px; font-size: 0.95rem; }
+.sitenav a { color: #f3efe2; text-decoration: none; }
+.sitenav a:hover { text-decoration: underline; }
+.sitenav .brand { color: #fff; font-weight: 800; margin-right: auto; letter-spacing: 0.01em; }
+.sitenav .brand::before { content: ""; display: inline-block; width: 0.7em; height: 0.7em; margin-right: 0.4em; background: var(--cw-gold); border-radius: 2px; }
+.hero { margin: 1rem 0 1.5rem; padding: 1.6rem 1.2rem; background: linear-gradient(160deg, var(--cw-green) 0%, var(--cw-green-2) 100%); color: #fff; border-radius: 14px; }
+.hero .kicker { margin: 0 0 0.5rem; color: var(--cw-gold); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.hero .hero-title { margin: 0 0 0.6rem; font-size: 1.9rem; font-weight: 850; line-height: 1.15; letter-spacing: -0.02em; }
+.hero .hero-sub { margin: 0 0 1.1rem; color: #e3eadf; font-size: 1.02rem; max-width: 40em; }
+.hero .hero-fine { margin: 0.8rem 0 0; color: #c9d4c6; font-size: 0.8rem; }
+.topcta { display: inline-block; padding: 0.8rem 1.4rem; background: var(--cw-gold); color: #1c1a10; font-weight: 800; font-size: 1.05rem; text-decoration: none; border-radius: 8px; box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+.topcta:hover { background: #ecb942; }
+table { background: #fff; border-radius: 8px; }
+th { background: #f1ede2; font-size: 0.85rem; }
+.signup { margin-top: 2.5rem; padding: 1.3rem 1.2rem; border: 2px solid var(--cw-green-2); border-radius: 12px; background: #fff; }
+.signup h2 { margin-top: 0; }
+.signup input, .signup select { padding: 0.6rem; max-width: 100%; font: inherit; border: 1px solid #c9c3b2; border-radius: 6px; }
+.signup button { padding: 0.6rem 1rem; font: inherit; border-radius: 6px; }
+.signup-btn { display: inline-block; margin-top: 0.4rem; padding: 0.8rem 1.3rem; background: var(--cw-green-2); color: #fff; font-weight: bold; text-decoration: none; border-radius: 8px; }
+@media (max-width: 600px) {
+  body { margin-top: 0.5rem; }
+  .hero { padding: 1.3rem 1rem; }
+  .hero .hero-title { font-size: 1.55rem; }
+  .topcta { display: block; text-align: center; }
+  table.prices, table.prices tbody { background: transparent; }
+  table.prices tr { margin-bottom: 0.7rem; padding: 0.6rem 0.8rem; background: #fff; border: 1px solid var(--cw-line); border-radius: 10px; }
+  table.prices td[data-label="Item"] { font-weight: 800; font-size: 1.05rem; }
+  table.prices td[data-label="Price"] { font-size: 1.2rem; font-weight: 800; color: var(--cw-green); }
+  table.prices td::before { color: var(--cw-muted); font-weight: 600; }
+}
+
+
+.plans { display: flex; flex-wrap: wrap; gap: 1rem; }
+.plan { flex: 1 1 260px; border: 1px solid #e4dfd0; border-radius: 12px; padding: 1.2rem; background: #fff; }
+.plan h2 { margin-top: 0; }
+.plan .price { font-size: 1.6rem; font-weight: 800; color: #17432a; }
+.plan .soon { font-size: 0.85rem; font-weight: 600; color: #8a6a12; }
+.buy { display: inline-block; padding: 0.7rem 1.2rem; border: 0; border-radius: 8px; background: #1f5f3a; color: #fff; text-decoration: none; font: inherit; font-weight: 700; }
+button.buy[disabled] { background: #e9e5da; color: #6b6b6b; }
+.note { color: #555; font-size: 0.9rem; }
+
+.sample-tag { display: inline-block; margin: 0; padding: 0.2rem 0.6rem; border-radius: 999px; background: #f3e3b3; color: #5c4508; font-weight: 700; font-size: 0.85rem; }
+table.sheet { width: 100%; border-collapse: collapse; margin: 0.5rem 0 1rem; font-size: 0.95rem; }
+table.sheet th, table.sheet td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid #e4dfd0; vertical-align: top; }
+table.sheet td.num { font-weight: 700; white-space: nowrap; }
+table.sheet .url { display: none; }
+section.state { break-inside: avoid; }
+@media (max-width: 560px) {
+  table.sheet { font-size: 0.85rem; }
+  table.sheet th:nth-child(3), table.sheet td:nth-child(3) { white-space: nowrap; }
+  table.sheet td a { overflow-wrap: anywhere; }
+}
+@media print {
+  .sitenav, .noprint, .hero, .signup { display: none !important; }
+  body { margin: 0; max-width: none; font-size: 11pt; color: #000; }
+  table.sheet .url { display: inline; font-size: 8pt; color: #333; overflow-wrap: anywhere; }
+  a { color: #000; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<nav class="sitenav"><a class="brand" href="index.html">The Cost Wire</a><a href="index.html">Latest</a><a href="cash-rent.html">Cash rent</a><a href="archive.html">Archive</a><a href="alerts.html">Alerts</a><a href="pricing.html">Pricing</a><a href="feed.xml">RSS</a></nav>
+<p class="sample-tag">Pro / Team sample</p>
+<h1>2027 input cost sheet</h1>
+<p>Published average prices by state, one page, ready to print for a budget or operating-loan meeting. Every number shows its report date and source. Newest report on this sheet: Dec 7, 2026.</p>
+<p class="noprint"><button class="buy" type="button" onclick="window.print()">Print or save as PDF</button></p>
+<section class="state"><h2>Iowa</h2>
+<table class="sheet"><tr><th>Item</th><th>Price</th><th>Report date</th><th>Source</th></tr>
+<tr><td>Anhydrous ammonia</td><td class="num">$941.75/ton</td><td>Nov 27, 2026</td><td><a href="https://www.ams.usda.gov/mnreports/ams_2863.pdf">USDA AMS</a><span class="url"> https://www.ams.usda.gov/mnreports/ams_2863.pdf</span></td></tr>
+<tr><td>UAN 32%</td><td class="num">$510.00/ton</td><td>Nov 27, 2026</td><td><a href="https://www.ams.usda.gov/mnreports/ams_2863.pdf">USDA AMS</a><span class="url"> https://www.ams.usda.gov/mnreports/ams_2863.pdf</span></td></tr>
+<tr><td>MAP</td><td class="num">$984.00/ton</td><td>Nov 27, 2026</td><td><a href="https://www.ams.usda.gov/mnreports/ams_2863.pdf">USDA AMS</a><span class="url"> https://www.ams.usda.gov/mnreports/ams_2863.pdf</span></td></tr>
+<tr><td>Potash</td><td class="num">$507.80/ton</td><td>Nov 27, 2026</td><td><a href="https://www.ams.usda.gov/mnreports/ams_2863.pdf">USDA AMS</a><span class="url"> https://www.ams.usda.gov/mnreports/ams_2863.pdf</span></td></tr>
+<tr><td>Farm diesel</td><td class="num">$4.65/gal</td><td>Nov 27, 2026</td><td><a href="https://www.ams.usda.gov/mnreports/ams_2863.pdf">USDA AMS</a><span class="url"> https://www.ams.usda.gov/mnreports/ams_2863.pdf</span></td></tr>
+<tr><td>Propane</td><td class="num">$1.76/gal</td><td>Nov 27, 2026</td><td><a href="https://www.ams.usda.gov/mnreports/ams_2863.pdf">USDA AMS</a><span class="url"> https://www.ams.usda.gov/mnreports/ams_2863.pdf</span></td></tr>
+<tr><td>Dried distillers grains (10%)</td><td class="num">$160.15/ton</td><td>Dec 7, 2026</td><td><a href="https://www.ams.usda.gov/mnreports/ams_3618.pdf">USDA AMS</a><span class="url"> https://www.ams.usda.gov/mnreports/ams_3618.pdf</span></td></tr>
+</table>
+</section>
+<section class="state"><h2>Illinois</h2>
+<table class="sheet"><tr><th>Item</th><th>Price</th><th>Report date</th><th>Source</th></tr>
+<tr><td>Anhydrous ammonia</td><td class="num">$992.22/ton</td><td>Nov 27, 2026</td><td><a href="https://www.ams.usda.gov/mnreports/ams_3195.pdf">USDA AMS</a><span class="url"> https://www.ams.usda.gov/mnreports/ams_3195.pdf</span></td></tr>
+<tr><td>Urea</td><td class="num">$770.00/ton</td><td>Nov 27, 2026</td><td><a href="https://www.ams.usda.gov/mnreports/ams_3195.pdf">USDA AMS</a><span class="url"> https://www.ams.usda.gov/mnreports/ams_3195.pdf</span></td></tr>
+<tr><td>UAN 28%</td><td class="num">$467.86/ton</td><td>Nov 27, 2026</td><td><a href="https://www.ams.usda.gov/mnreports/ams_3195.pdf">USDA AMS</a><span class="url"> https://www.ams.usda.gov/mnreports/ams_3195.pdf</span></td></tr>
+<tr><td>UAN 32%</td><td class="num">$540.00/ton</td><td>Nov 27, 2026</td><td><a href="https://www.ams.usda.gov/mnreports/ams_3195.pdf">USDA AMS</a><span class="url"> https://www.ams.usda.gov/mnreports/ams_3195.pdf</span></td></tr>
+<tr><td>DAP</td><td class="num">$932.14/ton</td><td>Nov 27, 2026</td><td><a href="https://www.ams.usda.gov/mnreports/ams_3195.pdf">USDA AMS</a><span class="url"> https://www.ams.usda.gov/mnreports/ams_3195.pdf</span></td></tr>
+<tr><td>MAP</td><td class="num">$948.00/ton</td><td>Nov 27, 2026</td><td><a href="https://www.ams.usda.gov/mnreports/ams_3195.pdf">USDA AMS</a><span class="url"> https://www.ams.usda.gov/mnreports/ams_3195.pdf</span></td></tr>
+<tr><td>Potash</td><td class="num">$517.73/ton</td><td>Nov 27, 2026</td><td><a href="https://www.ams.usda.gov/mnreports/ams_3195.pdf">USDA AMS</a><span class="url"> https://www.ams.usda.gov/mnreports/ams_3195.pdf</span></td></tr>
+<tr><td>Farm diesel</td><td class="num">$4.68/gal</td><td>Nov 27, 2026</td><td><a href="https://www.ams.usda.gov/mnreports/ams_3195.pdf">USDA AMS</a><span class="url"> https://www.ams.usda.gov/mnreports/ams_3195.pdf</span></td></tr>
+<tr><td>Dried distillers grains (10%)</td><td class="num">$214.00/ton</td><td>Dec 7, 2026</td><td><a href="https://www.ams.usda.gov/mnreports/ams_3618.pdf">USDA AMS</a><span class="url"> https://www.ams.usda.gov/mnreports/ams_3618.pdf</span></td></tr>
+</table>
+</section>
+<section class="state"><h2>Minnesota</h2>
+<table class="sheet"><tr><th>Item</th><th>Price</th><th>Report date</th><th>Source</th></tr>
+<tr><td>Dried distillers grains (10%)</td><td class="num">$165.00/ton</td><td>Dec 7, 2026</td><td><a href="https://www.ams.usda.gov/mnreports/ams_3618.pdf">USDA AMS</a><span class="url"> https://www.ams.usda.gov/mnreports/ams_3618.pdf</span></td></tr>
+</table>
+</section>
+<section class="state"><h2>Wisconsin</h2>
+<table class="sheet"><tr><th>Item</th><th>Price</th><th>Report date</th><th>Source</th></tr>
+<tr><td>Dried distillers grains (10%)</td><td class="num">$168.50/ton</td><td>Dec 7, 2026</td><td><a href="https://www.ams.usda.gov/mnreports/ams_3618.pdf">USDA AMS</a><span class="url"> https://www.ams.usda.gov/mnreports/ams_3618.pdf</span></td></tr>
+</table>
+</section>
+<section class="state"><h2>Midwest (PADD 2) fuel</h2>
+<p>Retail averages for the whole Midwest region, from the U.S. Energy Information Administration.</p>
+<table class="sheet"><tr><th>Item</th><th>Price</th><th>Report date</th><th>Source</th></tr>
+<tr><td>On-highway diesel (retail)</td><td class="num">$5.39/gal</td><td>Nov 30, 2026</td><td><a href="https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&amp;s=EMD_EPD2D_PTE_R20_DPG&amp;f=W">EIA</a><span class="url"> https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&amp;s=EMD_EPD2D_PTE_R20_DPG&amp;f=W</span></td></tr>
+<tr><td>Residential propane</td><td class="num">$2.29/gal</td><td>Nov 30, 2026</td><td><a href="https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&amp;s=W_EPLLPA_PRS_R20_DPG&amp;f=W">EIA</a><span class="url"> https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&amp;s=W_EPLLPA_PRS_R20_DPG&amp;f=W</span></td></tr>
+</table>
+</section>
+<p class="note">Cash rent: not loaded yet, so it is left off this sheet. See <a href="cash-rent.html">Cash rent</a>.</p>
+<p class="noprint">A sample of what Pro and Team will include each week (not open yet). <a href="pricing.html">Farmer plans</a> · <a href="team.html">Team plan for lenders and co-ops</a></p>
+<p class="note">Sources: USDA Agricultural Marketing Service, U.S. Energy Information Administration, USDA National Agricultural Statistics Service. Data, not advice. These are published averages, not quotes; your dealer's price may differ. The Cost Wire does not tell anyone what to buy or sell. Prepared by The Cost Wire.</p>
+</body>
+</html>

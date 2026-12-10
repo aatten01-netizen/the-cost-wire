@@ -8,6 +8,7 @@ Pages it writes:
   site/alerts.html             price-move alert sign-up (see alert_signup.py)
   site/pro-sample.html         sample Pro alert from a real saved move (see pro_sample.py)
   site/worksheet.html          cost-per-acre worksheet, Pro preview (see worksheet.py)
+  site/loan-sheet.html         printable input cost sheet for lender meetings (see loan_sheet.py)
   site/team.html               Team plan for ag businesses, price 'ask', mock checkout (see team.py)
   site/state/<st>.html         state editions of the newest brief, Pro preview (see state_brief.py)
   site/state/index.html        list of the state editions
@@ -39,7 +40,7 @@ import shutil
 import sys
 from datetime import date
 
-from . import (alert_signup, changes, compare, corn_price, feed_rss, nass_land, pricing, pro_sample, pro_waitlist,
+from . import (alert_signup, changes, compare, corn_price, feed_rss, loan_sheet, nass_land, pricing, pro_sample, pro_waitlist,
                rentpage, state_brief, state_list, team, worksheet)
 from .paths import BRIEFS_DIR, SITE_DIR
 
@@ -356,6 +357,16 @@ def worksheet_page(rows) -> str:
     return page[:start] + worksheet.render(rows) + "\n" + page[end:]
 
 
+def loan_sheet_page(rows, land_records=None) -> str:
+    """Printable input cost sheet (Pro/Team sample) in the same page frame as the archive."""
+    page = archive_page([]).replace("<title>The Cost Wire — archive</title>",
+                                    "<title>The Cost Wire — 2027 input cost sheet</title>")
+    page = page.replace("</style>", pricing.PRICING_CSS + loan_sheet.SHEET_CSS + "</style>", 1)
+    start = page.index("<h1>Archive</h1>")
+    end = page.index("</body>")
+    return page[:start] + loan_sheet.render(rows, land_records) + "\n" + page[end:]
+
+
 def state_index_page(states, brief_date) -> str:
     """List of state editions, in the archive page frame, one folder down (site/state/)."""
     page = archive_page([]).replace("<title>The Cost Wire — archive</title>",
@@ -410,6 +421,8 @@ def build_site(briefs_dir=None, site_dir=None, land_file=None, price_file=None,
     (site_dir / "alerts.html").write_text(alerts_page(rows), encoding="utf-8")
     (site_dir / "pro-sample.html").write_text(pro_sample_page(rows), encoding="utf-8")
     (site_dir / "worksheet.html").write_text(worksheet_page(rows), encoding="utf-8")
+    (site_dir / "loan-sheet.html").write_text(
+        loan_sheet_page(rows, nass_land.load_records(land_file)), encoding="utf-8")
     write_state_pages(site_dir, rows, files[0][0] if files else None, corn_file)
     (site_dir / "archive.html").write_text(archive_page([d for d, _ in files]), encoding="utf-8")
     pages = [(d, path.read_text(encoding="utf-8")) for d, path in files]

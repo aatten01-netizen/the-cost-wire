@@ -51,3 +51,4 @@ Free weekly brief (web + email). Later paid tier (~$9-15/month per BRIEF.md): yo
 - [x] 29. "Vs the 2027 budget" worksheet share posts: brief P.S., Facebook post, forum reply, reader reply (marketing/budget-compare-share-posts.md)
 - [x] 30. "Email me to join" launch notes: Facebook post, forum reply, neighbor text, new-subscriber reply (marketing/email-to-join-launch.md)
 - [x] 31. Share card image (1080x1080, no prices so it never goes stale) + 4 captions (marketing/share-card.png, marketing/share-card.md)
+- [x] 32. "Input cost sheet for your loan meeting" posts: Facebook post, forum reply, lender note, brief P.S. (marketing/loan-sheet-share-posts.md)

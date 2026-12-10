@@ -111,7 +111,7 @@ def render(env=None) -> str:
 {_ul(PRO_FEATURES)}
 {checkout_button(env)}
 {pro_waitlist.render(env)}
-<p><a href="state/index.html">Preview your state's brief</a> · <a href="pro-sample.html">See a sample Pro alert</a> · <a href="alerts.html">See the alert choices</a> · <a href="worksheet.html">Try the cost-per-acre worksheet</a></p>
+<p><a href="state/index.html">Preview your state's brief</a> · <a href="pro-sample.html">See a sample Pro alert</a> · <a href="alerts.html">See the alert choices</a> · <a href="worksheet.html">Try the cost-per-acre worksheet</a> · <a href="loan-sheet.html">Print the 2027 input cost sheet</a></p>
 </section>
 </div>
 {compare.render(env)}
